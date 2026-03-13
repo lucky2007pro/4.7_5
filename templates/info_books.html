@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitobxona — Kitob haqida</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1117;--surface:#161b26;--surface2:#1c2233;--border:#252d40;--amber:#e8a44a;--amber2:#f5c878;--cream:#f0e6d0;--text:#c8d0e0;--muted:#5a6480;--red:#e05c5c;--green:#4caf82;--sidebar-w:220px;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+  .logo{padding:28px 22px 20px;border-bottom:1px solid var(--border);}
+  .logo-icon{font-size:22px;margin-bottom:6px;}
+  .logo-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--cream);letter-spacing:-0.3px;}
+  .logo-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .nav{padding:18px 12px;flex:1;}
+  .nav-section{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;padding:0 10px;margin:16px 0 6px;}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--text);font-size:14px;transition:all 0.18s;margin-bottom:2px;}
+  .nav a:hover{background:var(--surface2);color:var(--cream);}
+  .nav a.active{background:rgba(232,164,74,0.12);color:var(--amber);font-weight:500;}
+  .nav a .icon{width:18px;text-align:center;font-size:15px;opacity:0.8;}
+  .sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border);}
+  .user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface2);cursor:pointer;text-decoration:none;transition:background 0.18s;}
+  .user-card:hover{background:var(--border);}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber2));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:14px;color:#0f1117;flex-shrink:0;}
+  .user-info{flex:1;min-width:0;}
+  .user-name{font-size:13px;font-weight:500;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-role{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .topbar-left{display:flex;align-items:center;gap:12px;}
+  .back-btn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;transition:color 0.18s;}
+  .back-btn:hover{color:var(--amber);}
+  .page-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--cream);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .icon-btn{width:36px;height:36px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all 0.18s;}
+  .icon-btn:hover{background:var(--border);}
+  .content{padding:36px 40px;animation:fadeIn 0.5s ease;max-width:960px;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* BOOK HERO */
+  .book-hero{display:grid;grid-template-columns:200px 1fr;gap:36px;margin-bottom:36px;}
+  .book-big-cover{width:200px;height:270px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:90px;flex-shrink:0;box-shadow:0 20px 50px rgba(0,0,0,0.6);border:1px solid var(--border);}
+  .book-meta{}
+  .breadcrumb{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+  .breadcrumb span{color:var(--amber);}
+  .book-big-title{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--cream);line-height:1.2;margin-bottom:8px;}
+  .book-big-author{font-size:16px;color:var(--text);margin-bottom:16px;}
+  .book-big-author em{color:var(--amber);font-style:normal;font-weight:500;}
+  .stars-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .stars{font-size:18px;color:#f5c842;letter-spacing:2px;}
+  .rating-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--cream);}
+  .rating-count{font-size:13px;color:var(--muted);}
+  .meta-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+  .pill{font-family:'DM Mono',monospace;font-size:10px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text);letter-spacing:1px;}
+  .pill.amber{border-color:rgba(232,164,74,0.3);color:var(--amber);}
+  .pill.green{border-color:rgba(76,175,130,0.3);color:var(--green);}
+  .action-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.2s;border:none;font-family:'DM Sans',sans-serif;}
+  .btn-primary{background:var(--amber);color:#0f1117;}
+  .btn-primary:hover{background:var(--amber2);transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{background:var(--surface2);color:var(--cream);}
+  .price-tag{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--amber);}
+  .price-tag.free{color:var(--green);}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:28px;}
+  .tab{padding:12px 22px;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.18s;font-weight:500;}
+  .tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+  .tab:hover{color:var(--cream);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* DESCRIPTION */
+  .description{font-size:15px;line-height:1.8;color:var(--text);margin-bottom:24px;}
+  .description p{margin-bottom:14px;}
+  .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .info-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .info-key{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+  .info-val{font-size:14px;color:var(--cream);font-weight:500;}
+
+  /* REVIEWS */
+  .review-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:12px;}
+  .review-header{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .review-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2a4a3a,#1a3a2a);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:var(--green);}
+  .review-name{font-size:14px;color:var(--cream);font-weight:500;}
+  .review-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+  .review-stars{font-size:14px;color:#f5c842;margin-left:auto;}
+  .review-text{font-size:14px;color:var(--text);line-height:1.7;}
+
+  /* RELATED */
+  .related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .rel-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;text-decoration:none;transition:all 0.2s;display:flex;align-items:center;gap:12px;padding:12px;}
+  .rel-card:hover{border-color:var(--amber);}
+  .rel-cover{width:44px;height:55px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+  .rel-title{font-family:'Playfair Display',serif;font-size:13px;color:var(--cream);font-weight:600;}
+  .rel-author{font-size:11px;color:var(--muted);margin-top:2px;}
+  .rel-price{font-family:'DM Mono',monospace;font-size:11px;color:var(--amber);margin-top:4px;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">📖</div>
+    <div class="logo-name">Kitobxona</div>
+    <div class="logo-sub">Digital Library</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Asosiy</div>
+    <a href=""><span class="icon">🏠</span> Bosh sahifa</a>
+    <a href="list_books" class="active"><span class="icon">📚</span> Kitoblar</a>
+    <a href="buyed"><span class="icon">🛒</span> Sotib olingan</a>
+    <div class="nav-section">Shaxsiy</div>
+    <a href="profile"><span class="icon">👤</span> Profil</a>
+    <a href="#"><span class="icon">❤️</span> Sevimlilar</a>
+    <a href="#"><span class="icon">⚙️</span> Sozlamalar</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="profile" class="user-card">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Ali Karimov</div>
+        <div class="user-role">O'quvchi</div>
+      </div>
+      <span style="color:var(--muted);font-size:12px">›</span>
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="list_books" class="back-btn">← Orqaga</a>
+      <div style="color:var(--border)">|</div>
+      <div class="page-title">Kitob haqida</div>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn">❤️</div>
+      <div class="icon-btn">🔗</div>
+      <div class="icon-btn">🔔</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- BOOK HERO -->
+    <div class="book-hero">
+      <div class="book-big-cover" style="background:linear-gradient(135deg,#1a2a1a,#0d1f0d)">🌿</div>
+      <div class="book-meta">
+        <div class="breadcrumb">Kitoblar / <span>Roman</span></div>
+        <div class="book-big-title">O'tkan kunlar</div>
+        <div class="book-big-author">Muallif: <em>Abdulla Qodiriy</em></div>
+        <div class="stars-row">
+          <div class="stars">★★★★★</div>
+          <div class="rating-num">4.9</div>
+          <div class="rating-count">(2 481 sharh)</div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill">Roman</span>
+          <span class="pill">O'zbek adabiyoti</span>
+          <span class="pill">312 bet</span>
+          <span class="pill amber">PDF · EPUB</span>
+          <span class="pill green">✓ Mavjud</span>
+        </div>
+        <div class="action-row">
+          <div class="price-tag free">Bepul</div>
+          <button class="btn btn-primary" onclick="this.textContent='✓ Yuklanmoqda...'">📥 Yuklab olish</button>
+          <button class="btn btn-ghost">❤️ Saqlash</button>
+          <button class="btn btn-ghost">👁 Ko'zdan kechirish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('desc',this)">Tavsif</div>
+      <div class="tab" onclick="showTab('info',this)">Ma'lumotlar</div>
+      <div class="tab" onclick="showTab('reviews',this)">Sharhlar (2 481)</div>
+      <div class="tab" onclick="showTab('related',this)">O'xshash kitoblar</div>
+    </div>
+
+    <div id="desc" class="tab-panel active">
+      <div class="description">
+        <p>«O'tkan kunlar» — Abdulla Qodiriyning birinchi o'zbek romani bo'lib, 1925 yilda yozilgan. Asar XIX asrning ikkinchi yarmida Toshkentda kechgan voqealarni tasvirlaydi.</p>
+        <p>Roman markazida Otabek va Kumush o'rtasidagi muhabbat, milliy an'analar, oilaviy munosabatlar va ijtimoiy ziddiyatlar yotadi. Qodiriy o'z davri uchun juda ilg'or uslubda yozib, o'zbek adabiyotida yangi sahifani ochdi.</p>
+        <p>Asar bugungi kunda ham o'z ahamiyatini yo'qotmagan va o'zbek adabiyotining durdonasi hisoblanadi. Maktab dasturida majburiy o'qish ro'yxatiga kiritilgan.</p>
+      </div>
+    </div>
+
+    <div id="info" class="tab-panel">
+      <div class="info-grid">
+        <div class="info-item"><div class="info-key">Muallif</div><div class="info-val">Abdulla Qodiriy</div></div>
+        <div class="info-item"><div class="info-key">Nashr yili</div><div class="info-val">1925</div></div>
+        <div class="info-item"><div class="info-key">Sahifalar</div><div class="info-val">312 bet</div></div>
+        <div class="info-item"><div class="info-key">Janr</div><div class="info-val">Tarixiy roman</div></div>
+        <div class="info-item"><div class="info-key">Til</div><div class="info-val">O'zbek tili</div></div>
+        <div class="info-item"><div class="info-key">Format</div><div class="info-val">PDF, EPUB, MOBI</div></div>
+        <div class="info-item"><div class="info-key">Nashriyot</div><div class="info-val">Sharq</div></div>
+        <div class="info-item"><div class="info-key">ISBN</div><div class="info-val">978-9943-26-...</div></div>
+        <div class="info-item"><div class="info-key">Fayl hajmi</div><div class="info-val">2.4 MB</div></div>
+      </div>
+    </div>
+
+    <div id="reviews" class="tab-panel">
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar">S</div>
+          <div><div class="review-name">Sarvinoz X.</div><div class="review-date">15 fevral 2025</div></div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+        <div class="review-text">Ajoyib asar! Qodiriy ijodining eng yuksak namunasi. Kumush obrazi o'zbek adabiyotidagi eng chiroyli qahramonlardan biri. Tavsiya qilaman!</div>
+      </div>
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#2a2a4a,#1a1a3a);color:#8080ff">J</div>
+          <div><div class="review-name">Jamshid T.</div><div class="review-date">3 yanvar 2025</div></div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+        <div class="review-text">O'zbek adabiyotining eng birinchi romani. Tarix va muhabbat uyg'unligi ajoyib. Har bir o'zbek o'qishi shart deb bilaman.</div>
+      </div>
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#3a2010,#2a1508);color:#e8a44a">M</div>
+          <div><div class="review-name">Malika R.</div><div class="review-date">28 dekabr 2024</div></div>
+          <div class="review-stars">★★★★☆</div>
+        </div>
+        <div class="review-text">Kitob juda go'zal yozilgan, lekin ba'zi eski so'zlarni tushunish qiyin bo'ldi. Lug'at bilan birgalikda o'qish yaxshiroq.</div>
+      </div>
+    </div>
+
+    <div id="related" class="tab-panel">
+      <div class="related-grid">
+        <a href="info_books" class="rel-card">
+          <div class="rel-cover" style="background:linear-gradient(135deg,#1a1428,#110d20)">🔮</div>
+          <div><div class="rel-title">Mehrobdan chayon</div><div class="rel-author">Abdulla Qodiriy</div><div class="rel-price">12 000 so'm</div></div>
+        </a>
+        <a href="info_books" class="rel-card">
+          <div class="rel-cover" style="background:linear-gradient(135deg,#1a1510,#150f08)">🦅</div>
+          <div><div class="rel-title">Ulug'bek xazinasi</div><div class="rel-author">Odil Yoqubov</div><div class="rel-price">9 000 so'm</div></div>
+        </a>
+        <a href="info_books" class="rel-card">
+          <div class="rel-cover" style="background:linear-gradient(135deg,#201810,#180f08)">🕌</div>
+          <div><div class="rel-title">Boburnoma</div><div class="rel-author">Zahiriddin Bobur</div><div class="rel-price">Bepul</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

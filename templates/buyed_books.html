@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitobxona — Sotib olingan kitoblar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1117;--surface:#161b26;--surface2:#1c2233;--border:#252d40;--amber:#e8a44a;--amber2:#f5c878;--cream:#f0e6d0;--text:#c8d0e0;--muted:#5a6480;--red:#e05c5c;--green:#4caf82;--sidebar-w:220px;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+  .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+  .logo{padding:28px 22px 20px;border-bottom:1px solid var(--border);}
+  .logo-icon{font-size:22px;margin-bottom:6px;}
+  .logo-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--cream);letter-spacing:-0.3px;}
+  .logo-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .nav{padding:18px 12px;flex:1;}
+  .nav-section{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;padding:0 10px;margin:16px 0 6px;}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--text);font-size:14px;transition:all 0.18s;margin-bottom:2px;}
+  .nav a:hover{background:var(--surface2);color:var(--cream);}
+  .nav a.active{background:rgba(232,164,74,0.12);color:var(--amber);font-weight:500;}
+  .nav a .icon{width:18px;text-align:center;font-size:15px;opacity:0.8;}
+  .sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border);}
+  .user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--surface2);cursor:pointer;text-decoration:none;transition:background 0.18s;}
+  .user-card:hover{background:var(--border);}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber2));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:14px;color:#0f1117;flex-shrink:0;}
+  .user-info{flex:1;min-width:0;}
+  .user-name{font-size:13px;font-weight:500;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-role{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .page-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--cream);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;width:220px;transition:border-color 0.18s;}
+  .search-bar:focus-within{border-color:var(--amber);}
+  .search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;}
+  .search-bar input::placeholder{color:var(--muted);}
+  .icon-btn{width:36px;height:36px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all 0.18s;}
+  .icon-btn:hover{background:var(--border);}
+  .content{padding:32px 36px;animation:fadeIn 0.5s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* SUMMARY BAR */
+  .summary-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+  .sum-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:16px;}
+  .sum-icon{font-size:28px;}
+  .sum-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--cream);line-height:1;}
+  .sum-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+
+  /* TABS */
+  .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;}
+  .tab{padding:11px 20px;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.18s;font-weight:500;}
+  .tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+  .tab:hover{color:var(--cream);}
+
+  /* BOOK ROW */
+  .book-row{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;display:flex;align-items:flex-start;gap:18px;margin-bottom:12px;transition:border-color 0.2s;}
+  .book-row:hover{border-color:rgba(232,164,74,0.3);}
+  .row-cover{width:58px;height:72px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;}
+  .row-main{flex:1;}
+  .row-genre{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:4px;}
+  .row-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--cream);margin-bottom:3px;}
+  .row-author{font-size:13px;color:var(--muted);margin-bottom:10px;}
+  .row-info{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .info-chip{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+  .badge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 9px;border-radius:20px;}
+  .badge-done{background:rgba(76,175,130,0.12);color:var(--green);}
+  .badge-reading{background:rgba(232,164,74,0.12);color:var(--amber);}
+  .badge-new{background:rgba(100,130,255,0.12);color:#8899ff;}
+  .row-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;}
+  .row-price{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--cream);}
+  .row-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+  .row-actions{display:flex;gap:8px;}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.2s;border:1px solid var(--border);font-family:'DM Sans',sans-serif;background:transparent;color:var(--text);}
+  .btn-primary{background:var(--amber);color:#0f1117;border-color:transparent;}
+  .btn-primary:hover{background:var(--amber2);}
+  .btn:hover{background:var(--surface2);}
+
+  /* PROGRESS */
+  .progress-wrap{margin-top:8px;}
+  .progress-label{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;}
+  .progress-bar{height:4px;background:var(--border);border-radius:4px;}
+  .progress-fill{height:100%;border-radius:4px;transition:width 0.6s ease;}
+  .fill-amber{background:var(--amber);}
+  .fill-green{background:var(--green);}
+  .fill-blue{background:#8899ff;}
+
+  /* EMPTY STATE */
+  .empty-state{text-align:center;padding:60px 40px;color:var(--muted);}
+  .empty-icon{font-size:64px;margin-bottom:16px;}
+  .empty-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--cream);margin-bottom:8px;}
+  .empty-sub{font-size:14px;color:var(--muted);margin-bottom:20px;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">📖</div>
+    <div class="logo-name">Kitobxona</div>
+    <div class="logo-sub">Digital Library</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Asosiy</div>
+    <a href=""><span class="icon">🏠</span> Bosh sahifa</a>
+    <a href="books/list_books"><span class="icon">📚</span> Kitoblar</a>
+    <a href="buyed" class="active"><span class="icon">🛒</span> Sotib olingan</a>
+    <div class="nav-section">Shaxsiy</div>
+    <a href="profile"><span class="icon">👤</span> Profil</a>
+    <a href="#"><span class="icon">❤️</span> Sevimlilar</a>
+    <a href="#"><span class="icon">⚙️</span> Sozlamalar</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="profile" class="user-card">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Ali Karimov</div>
+        <div class="user-role">O'quvchi</div>
+      </div>
+      <span style="color:var(--muted);font-size:12px">›</span>
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">🛒 Sotib olingan kitoblar</div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Kitob qidirish...">
+      </div>
+      <div class="icon-btn">🔔</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- SUMMARY -->
+    <div class="summary-bar">
+      <div class="sum-card">
+        <div class="sum-icon">📚</div>
+        <div>
+          <div class="sum-val">7</div>
+          <div class="sum-label">Jami kitob</div>
+        </div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-icon">💸</div>
+        <div>
+          <div class="sum-val">68 500 so'm</div>
+          <div class="sum-label">Jami xarajat</div>
+        </div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-icon">📖</div>
+        <div>
+          <div class="sum-val">3 ta</div>
+          <div class="sum-label">O'qilmoqda</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this)">Barchasi (7)</div>
+      <div class="tab" onclick="switchTab(this)">O'qilmoqda (3)</div>
+      <div class="tab" onclick="switchTab(this)">Tugatilgan (3)</div>
+      <div class="tab" onclick="switchTab(this)">Yangi (1)</div>
+    </div>
+
+    <!-- BOOK LIST -->
+    <div id="bookList">
+
+      <!-- BOOK 1 — Reading -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#1a2a1a,#0d1f0d)">🌿</div>
+        <div class="row-main">
+          <div class="row-genre">Roman</div>
+          <div class="row-title">O'tkan kunlar</div>
+          <div class="row-author">Abdulla Qodiriy</div>
+          <div class="row-info">
+            <span class="badge badge-reading">📖 O'qilmoqda</span>
+            <span class="info-chip">📄 312 bet</span>
+            <span class="info-chip">📁 PDF, EPUB</span>
+            <span class="info-chip">⭐ 4.9</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>243 / 312 bet</span>
+              <span>78%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:78%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">Bepul</div>
+            <div class="row-date">15.01.2025</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn btn-primary">📖 Davom ettirish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 2 — Done -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#1a1510,#150f08)">🦅</div>
+        <div class="row-main">
+          <div class="row-genre">Tarix</div>
+          <div class="row-title">Ulug'bek xazinasi</div>
+          <div class="row-author">Odil Yoqubov</div>
+          <div class="row-info">
+            <span class="badge badge-done">✓ Tugatilgan</span>
+            <span class="info-chip">📄 412 bet</span>
+            <span class="info-chip">⭐ 4.7</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>412 / 412 bet</span>
+              <span>100%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill fill-green" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">9 000 so'm</div>
+            <div class="row-date">02.01.2025</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn">📖 Qayta o'qish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+            <button class="btn" onclick="addReview(this)">⭐ Sharh</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 3 — Reading -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#1e1205,#160d03)">🔥</div>
+        <div class="row-main">
+          <div class="row-genre">Ilm-fan</div>
+          <div class="row-title">Algoritm asoslari</div>
+          <div class="row-author">Donald Knuth</div>
+          <div class="row-info">
+            <span class="badge badge-reading">📖 O'qilmoqda</span>
+            <span class="info-chip">📄 680 bet</span>
+            <span class="info-chip">📁 PDF</span>
+            <span class="info-chip">⭐ 4.8</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>231 / 680 bet</span>
+              <span>34%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:34%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">25 000 so'm</div>
+            <div class="row-date">10.12.2024</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn btn-primary">📖 Davom ettirish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 4 — Done -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#201810,#180f08)">🕌</div>
+        <div class="row-main">
+          <div class="row-genre">Tarix</div>
+          <div class="row-title">Boburnoma</div>
+          <div class="row-author">Zahiriddin Bobur</div>
+          <div class="row-info">
+            <span class="badge badge-done">✓ Tugatilgan</span>
+            <span class="info-chip">📄 520 bet</span>
+            <span class="info-chip">⭐ 4.9</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>520 / 520 bet</span><span>100%</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-green" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">Bepul</div>
+            <div class="row-date">18.11.2024</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn">📖 Qayta o'qish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+            <button class="btn" onclick="addReview(this)">⭐ Sharh</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 5 — New -->
+      <div class="book-row" style="border-color:rgba(136,153,255,0.25)">
+        <div class="row-cover" style="background:linear-gradient(135deg,#1a1428,#110d20)">🔮</div>
+        <div class="row-main">
+          <div class="row-genre">Roman</div>
+          <div class="row-title">Mehrobdan chayon</div>
+          <div class="row-author">Abdulla Qodiriy</div>
+          <div class="row-info">
+            <span class="badge badge-new">✨ Yangi</span>
+            <span class="info-chip">📄 286 bet</span>
+            <span class="info-chip">📁 PDF, EPUB</span>
+            <span class="info-chip">⭐ 4.8</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Hali boshlanmagan</span><span>0%</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">12 000 so'm</div>
+            <div class="row-date">Bugun</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn btn-primary">📖 Boshlash</a>
+            <button class="btn">⬇ Yuklab olish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 6 — Done -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#0d1a1a,#0a1515)">🌊</div>
+        <div class="row-main">
+          <div class="row-genre">Hikoya</div>
+          <div class="row-title">Olmos yo'l</div>
+          <div class="row-author">Said Ahmad</div>
+          <div class="row-info">
+            <span class="badge badge-done">✓ Tugatilgan</span>
+            <span class="info-chip">📄 198 bet</span>
+            <span class="info-chip">⭐ 4.6</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>198 / 198 bet</span><span>100%</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-green" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">Bepul</div>
+            <div class="row-date">05.10.2024</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn">📖 Qayta o'qish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK 7 — Reading -->
+      <div class="book-row">
+        <div class="row-cover" style="background:linear-gradient(135deg,#101a12,#0c150e)">🌲</div>
+        <div class="row-main">
+          <div class="row-genre">Hikoya</div>
+          <div class="row-title">Sariq devni minib</div>
+          <div class="row-author">Xudoiberdi To'xtaboyev</div>
+          <div class="row-info">
+            <span class="badge badge-reading">📖 O'qilmoqda</span>
+            <span class="info-chip">📄 224 bet</span>
+            <span class="info-chip">⭐ 4.7</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>112 / 224 bet</span><span>50%</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:50%"></div></div>
+          </div>
+        </div>
+        <div class="row-right">
+          <div>
+            <div class="row-price">Bepul</div>
+            <div class="row-date">20.09.2024</div>
+          </div>
+          <div class="row-actions">
+            <a href="info_books" class="btn btn-primary">📖 Davom ettirish</a>
+            <button class="btn">⬇ Yuklab olish</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function addReview(btn) {
+  btn.textContent = '✓ Sharh yozildi';
+  btn.style.color = 'var(--green)';
+  btn.style.borderColor = 'rgba(76,175,130,0.4)';
+  btn.disabled = true;
+}
+</script>
+</body>
+</html>
